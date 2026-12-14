@@ -102,39 +102,39 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| BASE-01 | TBD | Pending |
-| BASE-02 | TBD | Pending |
-| BASE-03 | TBD | Pending |
-| BASE-04 | TBD | Pending |
-| BASE-05 | TBD | Pending |
-| INV-01 | TBD | Pending |
-| INV-02 | TBD | Pending |
-| INV-03 | TBD | Pending |
-| INV-04 | TBD | Pending |
-| INV-05 | TBD | Pending |
-| INV-06 | TBD | Pending |
-| INV-07 | TBD | Pending |
-| INV-08 | TBD | Pending |
-| INV-09 | TBD | Pending |
-| INV-10 | TBD | Pending |
-| EFAC-01 | TBD | Pending |
-| EFAC-02 | TBD | Pending |
-| EFAC-03 | TBD | Pending |
-| EFAC-04 | TBD | Pending |
-| EFAC-05 | TBD | Pending |
-| EFAC-06 | TBD | Pending |
-| EFAC-07 | TBD | Pending |
-| EFAC-08 | TBD | Pending |
-| TVA-01 | TBD | Pending |
-| TVA-02 | TBD | Pending |
-| MOB-01 | TBD | Pending |
-| MOB-02 | TBD | Pending |
+| BASE-01 | Phase 3 | Pending |
+| BASE-02 | Phase 1 | Pending |
+| BASE-03 | Phase 1 | Pending |
+| BASE-04 | Phase 1 | Pending |
+| BASE-05 | Phase 1 | Pending |
+| INV-01 | Phase 2 | Pending |
+| INV-02 | Phase 2 | Pending |
+| INV-03 | Phase 2 | Pending |
+| INV-04 | Phase 2 | Pending |
+| INV-05 | Phase 2 | Pending |
+| INV-06 | Phase 2 | Pending |
+| INV-07 | Phase 2 | Pending |
+| INV-08 | Phase 5 | Pending |
+| INV-09 | Phase 2 | Pending |
+| INV-10 | Phase 2 | Pending |
+| EFAC-01 | Phase 4 | Pending |
+| EFAC-02 | Phase 4 | Pending |
+| EFAC-03 | Phase 4 | Pending |
+| EFAC-04 | Phase 4 | Pending |
+| EFAC-05 | Phase 4 | Pending |
+| EFAC-06 | Phase 4 | Pending |
+| EFAC-07 | Phase 4 | Pending |
+| EFAC-08 | Phase 4 | Pending |
+| TVA-01 | Phase 5 | Pending |
+| TVA-02 | Phase 5 | Pending |
+| MOB-01 | Phase 3 | Pending |
+| MOB-02 | Phase 3 | Pending |
 
 **Coverage:**
 - v1 requirements: 27 total
-- Mapped to phases: 0
-- Unmapped: 27 ⚠️
+- Mapped to phases: 27
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-12-14*
-*Last updated: 2026-12-14 after initial definition*
+*Last updated: 2026-12-14 after roadmap creation (traceability mapped)*
