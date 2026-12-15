@@ -34,15 +34,30 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 10 plans
 
 Plans:
+**Wave 1**
 - [ ] 01-01-PLAN.md — Package legitimacy gate: owner approves the pinned dependency list (wave 1, checkpoint)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — Tracer: pnpm workspace, embedded-Postgres test harness, /health + /ready end to end on a migrated live database (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-03-PLAN.md — Owner access: seed CLI, login with 15-minute JWT, protected /v1 scope with module stubs, route-auth, tenancy and log-redaction guards (wave 3)
 - [ ] 01-04-PLAN.md — Pure `@bh/fiscal` library: decimal money, ro-text, CUI/CNP/IBAN, VAT resolvers, number format, client diff (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 01-05-PLAN.md — Append-only audit trail, refresh-token rotation, pg-boss transactional outbox (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 01-06-PLAN.md — Company profile, effective-dated VAT status periods with fiscal lock, dated VAT rates, bank accounts (wave 5)
 - [ ] 01-07-PLAN.md — ANAF public CUI lookup: port, mapper, throttled adapter, lookup route (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 01-08-PLAN.md — Clients: three types, structured address, encrypted CNP, ANAF verify and diff-and-confirm (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 01-09-PLAN.md — Services catalog, numbering series seeded from SmartBill, allocateNumber, [BLOCKING] live schema apply (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 01-10-PLAN.md — Docker Compose deploy skeleton, gpg-encrypted backup (key kept outside the backup destination) and decrypting tested restore (wave 8, Docker checkpoint)
 
 Note: the account and session mechanism that makes this API owner-only is built here as a prerequisite for every endpoint. BASE-01 is verified end to end in Phase 3, when the user signs in and unlocks the app with biometrics on the device.
