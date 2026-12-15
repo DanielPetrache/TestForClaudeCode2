@@ -2,7 +2,7 @@
 
 ## Project
 
-**Invoicing & Admin App for a Romanian PFA (SmartBill alternative)**
+**BusinessHelper — Invoicing & Admin App for a Romanian PFA (SmartBill alternative)**
 
 A mobile-first (native app) invoicing and business-administration application for a Romanian PFA that sells services only. It started as a personal tool to replace a paid SmartBill subscription, covering invoicing, RO e-Factura (ANAF SPV), expenses and financial reporting. It may become a product for other users later; the user has not decided yet.
 

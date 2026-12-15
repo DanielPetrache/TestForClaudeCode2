@@ -1,4 +1,4 @@
-# Requirements: Invoicing & Admin App for a Romanian PFA
+# Requirements: BusinessHelper
 
 **Defined:** 2026-12-14
 **Core Value:** Issue legally valid fiscal invoices and send/receive them through RO e-Factura (SPV) reliably, so the user no longer needs to pay for SmartBill.

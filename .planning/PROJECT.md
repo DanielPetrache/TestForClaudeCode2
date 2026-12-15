@@ -1,4 +1,4 @@
-# Invoicing & Admin App for a Romanian PFA (SmartBill alternative)
+# BusinessHelper — Invoicing & Admin App for a Romanian PFA (SmartBill alternative)
 
 ## What This Is
 
