@@ -31,7 +31,18 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. User can create and edit clients with a structured address (county, and sector for Bucharest), and entering a CUI autofills the client's details from the public ANAF API
   3. User can create and manage a services catalog where each service has a name, price and VAT rate
   4. User can configure numbering series and seed the counter from SmartBill's last issued number, so the next issued invoice continues the existing sequence
-**Plans**: TBD
+**Plans:** 9 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Package legitimacy gate: owner approves the pinned dependency list (wave 1, checkpoint)
+- [ ] 01-02-PLAN.md — Tracer: pnpm workspace, embedded-Postgres test harness, /health + /ready, owner seed CLI, login, owner-only route guarantees (wave 2)
+- [ ] 01-03-PLAN.md — Pure `@bh/fiscal` library: decimal money, ro-text, CUI/CNP/IBAN, VAT resolvers, number format, client diff (wave 3)
+- [ ] 01-04-PLAN.md — Append-only audit trail, refresh-token rotation, pg-boss transactional outbox (wave 3)
+- [ ] 01-05-PLAN.md — Company profile, effective-dated VAT status periods with fiscal lock, dated VAT rates, bank accounts (wave 4)
+- [ ] 01-06-PLAN.md — ANAF public CUI lookup: port, mapper, throttled adapter, lookup route (wave 4)
+- [ ] 01-07-PLAN.md — Clients: three types, structured address, encrypted CNP, ANAF verify and diff-and-confirm (wave 5)
+- [ ] 01-08-PLAN.md — Services catalog, numbering series seeded from SmartBill, allocateNumber, [BLOCKING] live schema apply (wave 6)
+- [ ] 01-09-PLAN.md — Docker Compose deploy skeleton, backup and tested restore (wave 7, Docker checkpoint)
 
 Note: the account and session mechanism that makes this API owner-only is built here as a prerequisite for every endpoint. BASE-01 is verified end to end in Phase 3, when the user signs in and unlocks the app with biometrics on the device.
 
