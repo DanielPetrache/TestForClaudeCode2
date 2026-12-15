@@ -597,28 +597,28 @@ app.setErrorHandler((err, req, reply) => {
 | A14 | Refresh-token strict reuse detection without a grace window | Pattern 6 | Owner logged out by a retry on a flaky phone connection; mitigated by Phase 3 single-flight |
 | A15 | Encrypting client CNP at rest with AES-256-GCM using an env key is sufficient for v1 | Security Domain | GDPR exposure if the key lives next to backups; keep key separate (CLAUDE.md already requires) |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Is the owner's PFA identifier a CUI or a CNP?**
+1. **Is the owner's PFA identifier a CUI or a CNP?** — RESOLVED: both are accepted, so the code does not depend on the answer. `companies.fiscal_code` allows 2-13 digits (plan 01-02), `isValidFiscalCode` accepts a check-digit-valid CUI or a 13-digit CNP in format-only validation (plan 01-04, Assumption A2), and `PUT /v1/company` uses it (plan 01-06). The owner enters whichever identifier they hold.
    - What we know: PFAs are sometimes identified by the person's CNP as fiscal code; CLAUDE.md and the roadmap only say "CUI".
    - What's unclear: which one the owner has, and which one SmartBill shows.
    - Recommendation: ask the owner at plan start; until answered, accept 2-10 digits (CUI checksum) or 13 digits (format only) in `companies.cui`.
-2. **Which ANAF address block should populate a client's address (sediu social vs domiciliu fiscal)?**
+2. **Which ANAF address block should populate a client's address (sediu social vs domiciliu fiscal)?** — RESOLVED: registered office (`adresa_sediu_social`) first, fiscal domicile (`adresa_domiciliu_fiscal`) only when the registered-office block is empty, flagged with the warning `address_from_fiscal_domicile` (plan 01-07 mapper). Every field stays editable, and the client keeps the values the owner confirms (plan 01-08, D-02). The accountant can still ask for a different default later (Assumption A7).
    - What we know: they differ for some companies (live example) and both are structured.
    - What's unclear: which one the owner's accountant expects on invoices to that client.
    - Recommendation: default to `adresa_sediu_social`, fallback to `adresa_domiciliu_fiscal`, always editable.
-3. **SmartBill's exact series format for seeding.**
+3. **SmartBill's exact series format for seeding.** — RESOLVED (owner-supplied): the owner supplies the real prefix, pad width and last issued number at setup time through `POST /v1/series` (plan 01-09). Nothing is hard-coded or defaulted, the response previews the next number (D-06, D-07), and the seed stays editable until the first number is allocated. Collecting the three values is a go-live step, not a Phase 1 code dependency.
    - What we know: D-07 example "ABC 0042"; padding width is unknown.
    - What's unclear: the owner's real prefix, padding and last issued number.
    - Recommendation: collect these three values from the owner before the series task; the seed endpoint takes them as input, nothing is hard-coded.
-4. **ANAF developer-app registration (external lead time).**
+4. **ANAF developer-app registration (external lead time).** — RESOLVED: plan 01-01 carries it as a non-blocking `user_setup` item that asks the owner to start the registration now. No Phase 1 task depends on it, and Phase 4 needs it before go-live.
    - What we know: STATE.md says start it now; Phase 4 cannot go live without it. It is not a code task.
    - Recommendation: include a non-blocking `checkpoint:human-action` reminder in Phase 1's plan; no Phase 1 task depends on it.
-5. **Where do company profile, catalog and series screens live in v1?**
+5. **Where do company profile, catalog and series screens live in v1?** — RESOLVED: until a client screen exists, the owner configures Phase 1 data through the authenticated API. The OpenAPI document is served only behind the auth hook (`GET /v1/openapi.json`, owner token required, plan 01-03), so any OpenAPI client can drive it. Whether Phase 3 adds screens for these records remains the owner's scoping call before Phase 3; no Phase 1 work depends on it.
    - What we know: STATE.md notes Phase 3 mobile scope has no screens for them.
    - What's unclear: whether the owner will configure these via the API/Swagger UI until then.
    - Recommendation: serve Swagger UI behind the auth hook (or a dev-only flag) so the owner can configure Phase 1 data without a client app; decision belongs to the owner before Phase 3.
-6. **Accountant review items touching this phase.**
+6. **Accountant review items touching this phase.** — RESOLVED (owner-supplied): the owner supplies the first VAT status period's `validFrom` and status through `POST /v1/company/vat-periods` (plan 01-06). No period is seeded or defaulted, and a test proves this (the plan 01-06 prohibition). The numbering text (series, prefix, no yearly reset) and the unconfirmed exemption threshold (Assumption A3, seeded with a source marked unconfirmed) stay as STATE.md accountant-review items for go-live and Phase 5. They do not block Phase 1 code.
    - Numbering decision text (series, prefix, no yearly reset) and VAT-regime start date for the first period. These are STATE.md blockers; the plan should surface the first VAT period's `valid_from` as an owner-supplied value, never defaulted.
 
 ## Environment Availability

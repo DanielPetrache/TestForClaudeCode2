@@ -2,7 +2,7 @@
 
 > Full coverage by default. Opt-outs are explicit, reasoned decisions.
 
-Endpoint: `POST https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva` (public, no auth, max 100 CUIs per request, 1 request per second). Integrated in plan 01-06 (adapter, mapper, lookup route) and consumed by plan 01-07 (client diff-and-confirm). Source: 01-RESEARCH.md "ANAF public CUI lookup: verified contract".
+Endpoint: `POST https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva` (public, no auth, max 100 CUIs per request, 1 request per second). Integrated in plan 01-07 (adapter, mapper, lookup route) and consumed by plan 01-08 (client diff-and-confirm). Source: 01-RESEARCH.md "ANAF public CUI lookup: verified contract".
 
 | capability | decision | reason |
 |---|---|---|
