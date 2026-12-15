@@ -43,7 +43,7 @@ Plans:
 - [ ] 01-07-PLAN.md — ANAF public CUI lookup: port, mapper, throttled adapter, lookup route (wave 5)
 - [ ] 01-08-PLAN.md — Clients: three types, structured address, encrypted CNP, ANAF verify and diff-and-confirm (wave 6)
 - [ ] 01-09-PLAN.md — Services catalog, numbering series seeded from SmartBill, allocateNumber, [BLOCKING] live schema apply (wave 7)
-- [ ] 01-10-PLAN.md — Docker Compose deploy skeleton, backup and tested restore, backup encryption deferred against D-12 (wave 8, Docker checkpoint)
+- [ ] 01-10-PLAN.md — Docker Compose deploy skeleton, gpg-encrypted backup (key kept outside the backup destination) and decrypting tested restore (wave 8, Docker checkpoint)
 
 Note: the account and session mechanism that makes this API owner-only is built here as a prerequisite for every endpoint. BASE-01 is verified end to end in Phase 3, when the user signs in and unlocks the app with biometrics on the device.
 
