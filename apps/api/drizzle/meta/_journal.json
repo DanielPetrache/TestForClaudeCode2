@@ -29,6 +29,20 @@
       "when": 1797535437391,
       "tag": "0003_refresh_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797536283616,
+      "tag": "0004_vat_periods_fiscal_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797536288070,
+      "tag": "0005_seed_fiscal_rules",
+      "breakpoints": true
     }
   ]
 }
