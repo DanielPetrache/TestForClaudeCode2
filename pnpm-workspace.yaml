@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm 12 fails `pnpm install` with ERR_PNPM_IGNORED_BUILDS unless every package that
+# runs an install script is approved here (RESEARCH Pitfall 4). Only packages that are
+# dependencies of the owner-approved list (plan 01-01) may appear.
+allowBuilds:
+  "@embedded-postgres/windows-x64": true
+  "@embedded-postgres/linux-x64": true
+  esbuild: true
