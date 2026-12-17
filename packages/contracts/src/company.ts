@@ -75,3 +75,65 @@ export const CompanyProfile = z.object({
   fiscalLockDate: isoDate.nullable(),
 });
 export type CompanyProfile = z.infer<typeof CompanyProfile>;
+
+// ---------------------------------------------------------------------------------------------
+// VAT status periods (start-date-only effective dating, ADR 0001)
+// ---------------------------------------------------------------------------------------------
+
+export const VatPayerStatus = z.enum(['non_payer', 'payer']);
+export type VatPayerStatus = z.infer<typeof VatPayerStatus>;
+
+const vatNumberInput = z.string().trim().min(3).max(20);
+
+/**
+ * Body of POST /v1/company/vat-periods. A payer needs an RO VAT number and a non-payer must not
+ * carry one (mirrors the database CHECK); the check digit is verified by the API.
+ */
+export const CreateVatPeriodRequest = z
+  .strictObject({
+    validFrom: isoDate,
+    status: VatPayerStatus,
+    vatNumber: vatNumberInput.optional(),
+    note: boundedText(1, 300).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.status === 'payer' && value.vatNumber === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['vatNumber'], message: 'A VAT payer period needs a VAT number' });
+    }
+    if (value.status === 'non_payer' && value.vatNumber !== undefined) {
+      ctx.addIssue({ code: 'custom', path: ['vatNumber'], message: 'A non-payer period must not have a VAT number' });
+    }
+  });
+export type CreateVatPeriodRequest = z.infer<typeof CreateVatPeriodRequest>;
+
+/** Body of PATCH /v1/company/vat-periods/:id. null clears vatNumber or note. */
+export const PatchVatPeriodRequest = z
+  .strictObject({
+    validFrom: isoDate.optional(),
+    status: VatPayerStatus.optional(),
+    vatNumber: vatNumberInput.nullable().optional(),
+    note: boundedText(1, 300).nullable().optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0, { message: 'At least one field is required' });
+export type PatchVatPeriodRequest = z.infer<typeof PatchVatPeriodRequest>;
+
+export const VatPeriod = z.object({
+  id: z.uuid(),
+  validFrom: isoDate,
+  status: VatPayerStatus,
+  vatNumber: z.string().nullable(),
+  note: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+});
+export type VatPeriod = z.infer<typeof VatPeriod>;
+
+export const VatStatusQuery = z.object({ date: isoDate.optional() });
+export type VatStatusQuery = z.infer<typeof VatStatusQuery>;
+
+/** The VAT regime in force on a date (404 no_regime_on_date when none is). */
+export const VatStatusResponse = z.object({
+  validFrom: isoDate,
+  status: VatPayerStatus,
+  vatNumber: z.string().nullable(),
+});
+export type VatStatusResponse = z.infer<typeof VatStatusResponse>;

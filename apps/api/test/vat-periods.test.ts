@@ -129,6 +129,7 @@ describe('company VAT status periods and regime read-back', () => {
   });
 
   it('PATCH and DELETE work and every mutation is audited', async () => {
+    const auditBefore = (await auditActions()).length;
     const { second } = await seedTwoPeriods();
     const patched = await ctx.app.inject({
       method: 'PATCH',
@@ -152,7 +153,7 @@ describe('company VAT status periods and regime read-back', () => {
     const removed = await ctx.app.inject({ method: 'DELETE', url: `/v1/company/vat-periods/${second.id}`, headers: headers() });
     expect(removed.statusCode).toBe(204);
     expect(await rowCount()).toBe(1);
-    expect(await auditActions()).toEqual([
+    expect((await auditActions()).slice(auditBefore)).toEqual([
       'company.vat_period.created',
       'company.vat_period.created',
       'company.vat_period.updated',
