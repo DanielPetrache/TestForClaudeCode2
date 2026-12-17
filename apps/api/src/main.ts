@@ -1,11 +1,24 @@
 import { buildApp } from './app';
 import { loadConfig } from './config';
 import { createDb } from './db/client';
+import type { AppDeps } from './platform/deps';
+import { createJobRunner } from './platform/jobs/runner';
 
 async function main(): Promise<void> {
   const config = loadConfig();
   const { pool, db } = createDb(config.databaseUrl);
-  const app = await buildApp({ config, db, pool, now: () => new Date() });
+  const deps: AppDeps = { config, db, pool, now: () => new Date() };
+  const app = await buildApp(deps);
+
+  // The API process is also the worker when RUN_WORKER=true (D-11: api + postgres + Caddy).
+  const jobs = createJobRunner({
+    connectionString: config.databaseUrl,
+    db,
+    runWorker: config.runWorker,
+    log: app.log,
+  });
+  await jobs.start();
+  deps.jobs = jobs;
 
   let closing = false;
   const shutdown = async (signal: string): Promise<void> => {

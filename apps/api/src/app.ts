@@ -80,6 +80,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   app.decorate('deps', deps);
 
+  // The job runner (pg-boss) shuts down with the app. deps.jobs is read at close time because
+  // main.ts creates the runner after the app (it logs through app.log) and assigns it to deps.
+  app.addHook('onClose', async () => {
+    await deps.jobs?.stop();
+  });
+
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof AppError) {
       return reply.code(err.statusCode).send({
