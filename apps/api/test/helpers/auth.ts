@@ -12,6 +12,7 @@ export const OWNER_PASSWORD = 'correct horse battery staple';
 
 export interface SeededOwner {
   accessToken: string;
+  refreshToken: string;
   userId: string;
   companyId: string;
   email: string;
@@ -36,6 +37,7 @@ export async function seedAndLogin(app: FastifyInstance, db: Db): Promise<Seeded
   const body = LoginResponse.parse(res.json());
   return {
     accessToken: body.accessToken,
+    refreshToken: body.refreshToken,
     userId: seeded.userId,
     companyId: seeded.companyId,
     email: OWNER_EMAIL,
