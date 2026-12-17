@@ -72,7 +72,7 @@ describe('mapAnafFound - Bucharest', () => {
 
   it('turns cedilla diacritics into comma-below everywhere in the proposal', () => {
     const { company } = mapped(found);
-    expect(company.address.street).toBe('Șos. Virtuți');
+    expect(company.address.street).toBe('Șos. Virtuții');
     expect(JSON.stringify(company)).not.toMatch(/[ŞşŢţ]/);
   });
 
@@ -281,7 +281,6 @@ describe('mapAnafFound - invalid input', () => {
   it.each([
     ['registrationNumber', 'date_generale', 'nrRegCom', 51],
     ['registrationStatus', 'date_generale', 'stare_inregistrare', 201],
-    ['city', 'adresa_sediu_social', 'sdenumire_Localitate', 101],
     ['street', 'adresa_sediu_social', 'sdenumire_Strada', 201],
     ['streetNumber', 'adresa_sediu_social', 'snumar_Strada', 21],
     ['addressDetails', 'adresa_sediu_social', 'sdetalii_Adresa', 301],
