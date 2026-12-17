@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { createDb, type Db } from '../db/client';
 import { companies, companyMembers, users } from '../db/schema/identity';
+import { recordAudit } from '../platform/audit/record';
 import { hashPassword } from '../platform/auth/password';
 
 export class OwnerAlreadyExistsError extends Error {
@@ -48,6 +49,11 @@ export async function seedOwner(
     const [user] = await tx.insert(users).values({ email, passwordHash }).returning({ id: users.id });
     if (!company || !user) throw new Error('seed insert returned no row');
     await tx.insert(companyMembers).values({ userId: user.id, companyId: company.id, role: 'owner' });
+    await recordAudit(
+      tx,
+      { companyId: company.id, userId: user.id },
+      { action: 'owner.seeded', entityType: 'user', entityId: user.id, payload: { email } },
+    );
     return { userId: user.id, companyId: company.id };
   });
 }

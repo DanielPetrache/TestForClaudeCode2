@@ -1,12 +1,21 @@
 import { ErrorResponse } from '@bh/contracts/errors';
-import { LoginRequest, LoginResponse, MeResponse } from '@bh/contracts/auth';
+import {
+  LoginRequest,
+  LoginResponse,
+  LogoutRequest,
+  MeResponse,
+  RefreshRequest,
+  RefreshResponse,
+} from '@bh/contracts/auth';
 import { and, eq, sql } from 'drizzle-orm';
 import type { FastifyPluginAsync } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { z } from 'zod';
 import { companyMembers, users } from '../../db/schema/identity';
 import { signAccessToken } from '../../platform/auth/jwt';
 import { dummyVerify, verifyPassword } from '../../platform/auth/password';
 import { requireCtx } from '../../platform/auth/context';
+import { issueRefreshToken, revokeRefreshFamily, rotateRefreshToken } from '../../platform/auth/refresh-tokens';
 import { AppError } from '../../platform/http/errors';
 
 const normalizeEmail = (value: unknown): string => (typeof value === 'string' ? value.trim().toLowerCase() : '');
@@ -55,12 +64,37 @@ export const publicIdentityRoutes: FastifyPluginAsync = async (app) => {
         .limit(1);
       if (!membership) throw invalidCredentials();
 
-      const { token, expiresAt } = await signAccessToken({ sub: user.id, cid: membership.companyId }, config, now());
+      const issuedAt = now();
+      const { token, expiresAt } = await signAccessToken({ sub: user.id, cid: membership.companyId }, config, issuedAt);
+      const refresh = await issueRefreshToken(db, user.id, issuedAt);
       return {
         accessToken: token,
         accessTokenExpiresAt: expiresAt.toISOString(),
+        refreshToken: refresh.token,
+        refreshTokenExpiresAt: refresh.expiresAt.toISOString(),
         user: { id: user.id, email: user.email },
         companyId: membership.companyId,
+      };
+    },
+  );
+
+  typed.post(
+    '/auth/refresh',
+    {
+      schema: { body: RefreshRequest, response: { 200: RefreshResponse, 401: ErrorResponse } },
+      // 30 per minute per IP (T-1-20); the default key is req.ip
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+    },
+    async (req) => {
+      const { db, config, now } = app.deps;
+      const at = now();
+      const rotated = await rotateRefreshToken(db, req.body.refreshToken, at);
+      const { token, expiresAt } = await signAccessToken({ sub: rotated.userId, cid: rotated.companyId }, config, at);
+      return {
+        accessToken: token,
+        accessTokenExpiresAt: expiresAt.toISOString(),
+        refreshToken: rotated.token,
+        refreshTokenExpiresAt: rotated.expiresAt.toISOString(),
       };
     },
   );
@@ -81,4 +115,15 @@ export const protectedIdentityRoutes: FastifyPluginAsync = async (app) => {
     if (!row) throw new AppError('unauthorized', 401, 'authentication required');
     return { user: { id: row.id, email: row.email }, companyId: ctx.companyId, role: 'owner' as const };
   });
+
+  typed.post(
+    '/auth/logout',
+    { schema: { body: LogoutRequest, response: { 204: z.null(), 401: ErrorResponse } } },
+    async (req, reply) => {
+      requireCtx(req);
+      const { db, now } = app.deps;
+      await revokeRefreshFamily(db, req.body.refreshToken, now());
+      return reply.code(204).send(null);
+    },
+  );
 };

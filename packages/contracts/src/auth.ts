@@ -16,10 +16,32 @@ export type AuthUser = z.infer<typeof AuthUser>;
 export const LoginResponse = z.object({
   accessToken: z.string(),
   accessTokenExpiresAt: z.iso.datetime(),
+  refreshToken: z.string().min(1),
+  refreshTokenExpiresAt: z.iso.datetime(),
   user: AuthUser,
   companyId: z.uuid(),
 });
 export type LoginResponse = z.infer<typeof LoginResponse>;
+
+/** Body of POST /v1/auth/refresh. Strict: unknown keys are rejected. */
+export const RefreshRequest = z.strictObject({
+  refreshToken: z.string().min(1).max(200),
+});
+export type RefreshRequest = z.infer<typeof RefreshRequest>;
+
+export const RefreshResponse = z.object({
+  accessToken: z.string(),
+  accessTokenExpiresAt: z.iso.datetime(),
+  refreshToken: z.string().min(1),
+  refreshTokenExpiresAt: z.iso.datetime(),
+});
+export type RefreshResponse = z.infer<typeof RefreshResponse>;
+
+/** Body of POST /v1/auth/logout. Strict. */
+export const LogoutRequest = z.strictObject({
+  refreshToken: z.string().min(1).max(200),
+});
+export type LogoutRequest = z.infer<typeof LogoutRequest>;
 
 export const MeResponse = z.object({
   user: AuthUser,
