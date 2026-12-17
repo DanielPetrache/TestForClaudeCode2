@@ -1,6 +1,10 @@
 import {
+  BankAccount,
+  BankAccountListQuery,
   CompanyProfile,
+  CreateBankAccountRequest,
   CreateVatPeriodRequest,
+  PatchBankAccountRequest,
   PatchVatPeriodRequest,
   VatPeriod,
   VatStatusQuery,
@@ -13,6 +17,12 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { requireCtx } from '../../platform/auth/context';
+import {
+  archiveBankAccount,
+  createBankAccount,
+  listBankAccounts,
+  patchBankAccount,
+} from './bank-accounts-service';
 import { getCompany, putCompany, PutCompanyBody } from './profile-service';
 import {
   createVatPeriod,
@@ -96,6 +106,53 @@ const routes: FastifyPluginAsync = async (app) => {
     async (req) => {
       const date = req.query.date ?? todayBucharest(app.deps.now());
       return vatStatusOnDate(app.deps.db, requireCtx(req), date);
+    },
+  );
+
+  // --- Bank accounts (archived, never deleted) ---------------------------------------------------
+
+  typed.get(
+    '/company/bank-accounts',
+    { schema: { querystring: BankAccountListQuery, response: { 200: z.array(BankAccount), 400: ErrorResponse } } },
+    async (req) => listBankAccounts(app.deps.db, requireCtx(req), req.query.includeArchived),
+  );
+
+  typed.post(
+    '/company/bank-accounts',
+    {
+      schema: {
+        body: CreateBankAccountRequest,
+        response: { 201: BankAccount, 400: ErrorResponse, 409: ErrorResponse },
+      },
+    },
+    async (req, reply) => {
+      const { db, now } = app.deps;
+      const created = await createBankAccount(db, requireCtx(req), req.body, now(), req.id);
+      return reply.code(201).send(created);
+    },
+  );
+
+  typed.patch(
+    '/company/bank-accounts/:id',
+    {
+      schema: {
+        params: uuidParam,
+        body: PatchBankAccountRequest,
+        response: { 200: BankAccount, 400: ErrorResponse, 404: ErrorResponse, 409: ErrorResponse },
+      },
+    },
+    async (req) => {
+      const { db, now } = app.deps;
+      return patchBankAccount(db, requireCtx(req), req.params.id, req.body, now(), req.id);
+    },
+  );
+
+  typed.post(
+    '/company/bank-accounts/:id/archive',
+    { schema: { params: uuidParam, response: { 200: BankAccount, 404: ErrorResponse } } },
+    async (req) => {
+      const { db, now } = app.deps;
+      return archiveBankAccount(db, requireCtx(req), req.params.id, now(), req.id);
     },
   );
 };

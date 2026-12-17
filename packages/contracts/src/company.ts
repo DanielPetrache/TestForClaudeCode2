@@ -137,3 +137,48 @@ export const VatStatusResponse = z.object({
   vatNumber: z.string().nullable(),
 });
 export type VatStatusResponse = z.infer<typeof VatStatusResponse>;
+
+// ---------------------------------------------------------------------------------------------
+// Bank accounts (IBAN). Archived, never deleted.
+// ---------------------------------------------------------------------------------------------
+
+const currencyCode = z.string().regex(/^[A-Z]{3}$/, 'Expected a three-letter upper-case currency code');
+
+export const BankAccount = z.object({
+  id: z.uuid(),
+  /** Electronic format: upper case, no spaces. */
+  iban: z.string(),
+  bankName: z.string().nullable(),
+  currency: z.string(),
+  isDefault: z.boolean(),
+  archivedAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+});
+export type BankAccount = z.infer<typeof BankAccount>;
+
+/** Body of POST /v1/company/bank-accounts. The IBAN is verified (mod-97) and normalised by the API. */
+export const CreateBankAccountRequest = z.strictObject({
+  iban: z.string().trim().min(5).max(50),
+  bankName: boundedText(1, 100).optional(),
+  currency: currencyCode.default('RON'),
+  isDefault: z.boolean().default(false),
+});
+export type CreateBankAccountRequest = z.infer<typeof CreateBankAccountRequest>;
+
+/** Body of PATCH /v1/company/bank-accounts/:id. The IBAN itself is immutable: archive and add a new account. */
+export const PatchBankAccountRequest = z
+  .strictObject({
+    bankName: boundedText(1, 100).nullable().optional(),
+    currency: currencyCode.optional(),
+    isDefault: z.boolean().optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0, { message: 'At least one field is required' });
+export type PatchBankAccountRequest = z.infer<typeof PatchBankAccountRequest>;
+
+export const BankAccountListQuery = z.object({
+  includeArchived: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+});
+export type BankAccountListQuery = z.infer<typeof BankAccountListQuery>;
