@@ -31,7 +31,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. User can create and edit clients with a structured address (county, and sector for Bucharest), and entering a CUI autofills the client's details from the public ANAF API
   3. User can create and manage a services catalog where each service has a name, price and VAT rate
   4. User can configure numbering series and seed the counter from SmartBill's last issued number, so the next issued invoice continues the existing sequence
-**Plans:** 4/10 plans executed
+**Plans:** 5/10 plans executed
 
 Plans:
 **Wave 1**
@@ -45,7 +45,7 @@ Plans:
 - [x] 01-04-PLAN.md — Pure `@bh/fiscal` library: decimal money, ro-text, CUI/CNP/IBAN, VAT resolvers, number format, client diff (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 01-05-PLAN.md — Append-only audit trail, refresh-token rotation, pg-boss transactional outbox (wave 4)
+- [x] 01-05-PLAN.md — Append-only audit trail, refresh-token rotation, pg-boss transactional outbox (wave 4)
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 01-06-PLAN.md — Company profile, effective-dated VAT status periods with fiscal lock, dated VAT rates, bank accounts (wave 5)
@@ -118,7 +118,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Master Data | 4/10 | In Progress | - |
+| 1. Foundation & Master Data | 5/10 | In Progress | - |
 | 2. Invoice Engine & Fiscal PDF | 0/TBD | Not started | - |
 | 3. Mobile App | 0/TBD | Not started | - |
 | 4. e-Factura Outbound | 0/TBD | Not started | - |
