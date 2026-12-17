@@ -1,5 +1,6 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
 import { ErrorResponse } from '@bh/contracts/errors';
 import type { ErrorCode } from '@bh/contracts/errors';
@@ -14,8 +15,28 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
+import anafRoutes from './modules/anaf/routes';
+import catalogRoutes from './modules/catalog/routes';
+import clientsRoutes from './modules/clients/routes';
+import companyRoutes from './modules/company/routes';
+import fiscalRulesRoutes from './modules/fiscal-rules/routes';
+import { protectedIdentityRoutes, publicIdentityRoutes } from './modules/identity/routes';
+import numberingRoutes from './modules/numbering/routes';
+import { authPlugin } from './platform/auth/plugin';
 import type { AppDeps } from './platform/deps';
 import { AppError } from './platform/http/errors';
+
+export interface RegisteredRoute {
+  method: string;
+  url: string;
+}
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    /** Every route registered on this app (collected by an onRoute hook); the route-auth test walks it. */
+    registeredRoutes: RegisteredRoute[];
+  }
+}
 
 const REDACT_PATHS = [
   'req.headers.authorization',
@@ -38,6 +59,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     },
     trustProxy: config.trustProxy,
     bodyLimit: 102400,
+  });
+
+  // Must be added before any route is registered: the owner-only route-auth test walks this list.
+  const registeredRoutes: RegisteredRoute[] = [];
+  app.decorate('registeredRoutes', registeredRoutes);
+  app.addHook('onRoute', (route) => {
+    for (const method of [route.method].flat()) registeredRoutes.push({ method, url: route.url });
   });
 
   app.setValidatorCompiler(validatorCompiler);
@@ -99,6 +127,30 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         return reply.code(503).send({ error: 'not_ready' as const, message: 'Database not ready' });
       }
     },
+  );
+
+  // Rate limits are opted into per route (login); nothing is limited globally.
+  await app.register(rateLimit, { global: false });
+
+  // Public identity routes: POST /v1/auth/login.
+  await app.register(publicIdentityRoutes, { prefix: '/v1' });
+
+  // Protected scope: authPlugin first (onRequest JWT + membership check), then every module.
+  await app.register(
+    async (scope) => {
+      await scope.register(authPlugin);
+      await scope.register(protectedIdentityRoutes);
+      await scope.register(companyRoutes);
+      await scope.register(fiscalRulesRoutes);
+      await scope.register(anafRoutes);
+      await scope.register(clientsRoutes);
+      await scope.register(catalogRoutes);
+      await scope.register(numberingRoutes);
+
+      // The API document is for the owner only (RESEARCH Open Question 5).
+      scope.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
+    },
+    { prefix: '/v1' },
   );
 
   return app;
