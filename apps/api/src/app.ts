@@ -1,5 +1,6 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
 import { ErrorResponse } from '@bh/contracts/errors';
 import type { ErrorCode } from '@bh/contracts/errors';
@@ -14,6 +15,8 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
+import { protectedIdentityRoutes, publicIdentityRoutes } from './modules/identity/routes';
+import { authPlugin } from './platform/auth/plugin';
 import type { AppDeps } from './platform/deps';
 import { AppError } from './platform/http/errors';
 
@@ -99,6 +102,21 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         return reply.code(503).send({ error: 'not_ready' as const, message: 'Database not ready' });
       }
     },
+  );
+
+  // Rate limits are opted into per route (login); nothing is limited globally.
+  await app.register(rateLimit, { global: false });
+
+  // Public identity routes: POST /v1/auth/login.
+  await app.register(publicIdentityRoutes, { prefix: '/v1' });
+
+  // Protected scope: authPlugin first (onRequest JWT + membership check), then every module.
+  await app.register(
+    async (scope) => {
+      await scope.register(authPlugin);
+      await scope.register(protectedIdentityRoutes);
+    },
+    { prefix: '/v1' },
   );
 
   return app;
