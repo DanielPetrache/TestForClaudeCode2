@@ -4,6 +4,7 @@ import {
   char,
   check,
   date,
+  index,
   pgTable,
   primaryKey,
   smallint,
@@ -78,4 +79,26 @@ export const companyMembers = pgTable(
     primaryKey({ columns: [t.userId, t.companyId] }),
     check('company_members_role_check', sql`${t.role} in ('owner')`),
   ],
+);
+
+/**
+ * Refresh tokens (D-10). User-scoped, so no company_id. Only the SHA-256 hex of the token is
+ * stored; rows of one login session share a family_id so reuse of a rotated token can revoke
+ * the whole family.
+ */
+export const refreshTokens = pgTable(
+  'refresh_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id').notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    tokenHash: text('token_hash').notNull().unique(),
+    issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    rotatedAt: timestamp('rotated_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (t) => [index('refresh_tokens_user_idx').on(t.userId), index('refresh_tokens_family_idx').on(t.familyId)],
 );
