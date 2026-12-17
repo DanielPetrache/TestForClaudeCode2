@@ -1,0 +1,87 @@
+{
+  "capturedAt": "2026-12-17T19:33:03.904Z",
+  "httpStatus": 200,
+  "body": {
+    "found": [
+      {
+        "date_generale": {
+          "data": "2026-12-17",
+          "cui": 2816464,
+          "denumire": "DEDEMAN SRL",
+          "adresa": "JUD. BACĂU, MUN. BACĂU, STR. ALEXEI TOLSTOI, NR.8",
+          "telefon": "0234513330",
+          "fax": "0234581539",
+          "codPostal": "600093",
+          "act": "",
+          "stare_inregistrare": "INREGISTRAT din data 27.01.1993",
+          "data_inreg_Reg_RO_e_Factura": "2022-07-01",
+          "organFiscalCompetent": "Direcţia Generală de Administrare a Marilor Contribuabili",
+          "forma_de_proprietate": "PROPR.PRIVATA-CAPITAL PRIVAT AUTOHTON",
+          "forma_organizare": "PERSOANA JURIDICA",
+          "forma_juridica": "SOCIETATE COMERCIALĂ CU RĂSPUNDERE LIMITATĂ",
+          "nrRegCom": "",
+          "cod_CAEN": "4752",
+          "iban": "",
+          "data_inregistrare": "1993-01-27",
+          "statusRO_e_Factura": true
+        },
+        "inregistrare_scop_Tva": {
+          "scpTVA": true,
+          "perioade_TVA": [
+            {
+              "data_inceput_ScpTVA": "1993-07-01",
+              "data_sfarsit_ScpTVA": "",
+              "data_anul_imp_ScpTVA": "",
+              "mesaj_ScpTVA": ""
+            }
+          ]
+        },
+        "inregistrare_RTVAI": {
+          "dataActualizareTvaInc": "",
+          "dataPublicareTvaInc": "",
+          "dataInceputTvaInc": "",
+          "dataSfarsitTvaInc": "",
+          "tipActTvaInc": "",
+          "statusTvaIncasare": false
+        },
+        "stare_inactiv": {
+          "dataInactivare": "",
+          "dataReactivare": "",
+          "dataPublicare": "",
+          "dataRadiere": "",
+          "statusInactivi": false
+        },
+        "inregistrare_SplitTVA": {
+          "dataInceputSplitTVA": "",
+          "dataAnulareSplitTVA": "",
+          "statusSplitTVA": false
+        },
+        "adresa_sediu_social": {
+          "sdenumire_Localitate": "Mun. Bacău",
+          "sdenumire_Strada": "Str. Alexei Tolstoi",
+          "snumar_Strada": "8",
+          "scod_Localitate": "11",
+          "sdenumire_Judet": "BACĂU",
+          "scod_Judet": "4",
+          "scod_JudetAuto": "BC",
+          "sdetalii_Adresa": "",
+          "scod_Postal": "600093",
+          "stara": ""
+        },
+        "adresa_domiciliu_fiscal": {
+          "ddenumire_Localitate": "Mun. Bacău",
+          "dcod_JudetAuto": "BC",
+          "ddenumire_Strada": "Str. Alexei Tolstoi",
+          "dnumar_Strada": "8",
+          "dcod_Localitate": "11",
+          "ddenumire_Judet": "BACĂU",
+          "dcod_Judet": "4",
+          "ddetalii_Adresa": "",
+          "dcod_Postal": "600093",
+          "dtara": ""
+        }
+      }
+    ],
+    "notFound": []
+  }
+}
