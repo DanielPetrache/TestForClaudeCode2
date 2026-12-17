@@ -1,7 +1,12 @@
-// RED stub: replaced in the GREEN commit.
-export function normalizeIban(_raw: string): string {
-  throw new Error('not implemented');
+import { electronicFormatIBAN, isValidIBAN } from 'ibantools';
+
+/** Electronic format: upper case, no spaces. Returns an empty string when the input has no IBAN content. */
+export function normalizeIban(raw: string): string {
+  return electronicFormatIBAN(raw) ?? '';
 }
-export function isValidIban(_raw: string): boolean {
-  throw new Error('not implemented');
+
+/** ISO 13616 validation (country length and mod-97) after normalising; ibantools rejects spaced input. */
+export function isValidIban(raw: string): boolean {
+  const normalized = normalizeIban(raw);
+  return normalized !== '' && isValidIBAN(normalized);
 }
