@@ -32,3 +32,36 @@ export function clientsApi(app: FastifyInstance, token: string) {
     diff: (id: string) => app.inject({ method: 'POST', url: `/v1/clients/${id}/anaf-diff`, headers }),
   };
 }
+
+type Proposal = {
+  name: string;
+  registrationNumber: string | null;
+  vatPayer: boolean;
+  address: {
+    country: 'RO';
+    countyCode: string | null;
+    sector: number | null;
+    city: string | null;
+    street: string | null;
+    streetNumber: string | null;
+    addressDetails: string | null;
+    postalCode: string | null;
+  };
+};
+
+/** A ro_company create body whose values equal an ANAF proposal (nulls omitted), as the owner would confirm it. */
+export function bodyFromProposal(cui: string, company: Proposal, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  const address: Record<string, unknown> = { country: 'RO' };
+  for (const [key, value] of Object.entries(company.address)) {
+    if (key !== 'country' && value !== null) address[key] = value;
+  }
+  return {
+    clientType: 'ro_company',
+    cui,
+    name: company.name,
+    ...(company.registrationNumber === null ? {} : { registrationNumber: company.registrationNumber }),
+    vatPayer: company.vatPayer,
+    address,
+    ...overrides,
+  };
+}
