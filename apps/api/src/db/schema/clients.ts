@@ -29,7 +29,7 @@ export const clients = pgTable(
     companyId: uuid('company_id')
       .notNull()
       .references(() => companies.id),
-    clientType: text('client_type').notNull(),
+    clientType: text('client_type').$type<'ro_company' | 'individual' | 'foreign'>().notNull(),
     name: text('name').notNull(),
     // Digits only, no RO prefix. Unique per company, archived clients included.
     cui: text('cui'),

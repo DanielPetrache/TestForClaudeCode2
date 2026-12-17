@@ -101,7 +101,7 @@ describe('clients CRUD: three client types, structured addresses, protected CNP 
       );
       expect(audit.rows.length).toBe(2);
       for (const row of audit.rows) expect(row.payload).not.toContain(CNP);
-      expect(audit.rows[0]?.payload).toContain('"hasCnp":true');
+      expect(audit.rows[0]?.payload).toMatch(/"hasCnp": true/);
 
       expect(logLines.length).toBeGreaterThan(0);
       expect(logLines.join('\n')).not.toContain(CNP);
