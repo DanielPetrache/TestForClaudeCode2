@@ -1,0 +1,10 @@
+{
+  "capturedAt": "2026-12-17T19:33:06.146Z",
+  "httpStatus": 400,
+  "body": {
+    "timestamp": 1797535986184,
+    "status": 400,
+    "error": "Bad Request",
+    "path": "/PlatitorTvaRest/v9/tva"
+  }
+}

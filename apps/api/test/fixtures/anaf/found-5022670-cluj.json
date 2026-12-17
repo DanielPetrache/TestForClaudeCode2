@@ -1,0 +1,87 @@
+{
+  "capturedAt": "2026-12-17T19:33:01.011Z",
+  "httpStatus": 200,
+  "body": {
+    "found": [
+      {
+        "date_generale": {
+          "data": "2026-12-17",
+          "cui": 5022670,
+          "denumire": "BANCA TRANSILVANIA SA",
+          "adresa": "JUD. CLUJ, MUN. CLUJ-NAPOCA, CAL. DOROBANŢILOR, NR.30-36",
+          "telefon": "0264407150",
+          "fax": "0264407169",
+          "codPostal": "",
+          "act": "",
+          "stare_inregistrare": "INREGISTRAT din data 24.12.1993",
+          "data_inreg_Reg_RO_e_Factura": "",
+          "organFiscalCompetent": "Direcţia Generală de Administrare a Marilor Contribuabili",
+          "forma_de_proprietate": "PROPR.PRIVATA-CAPITAL PRIVAT AUTOHTON",
+          "forma_organizare": "PERSOANA JURIDICA",
+          "forma_juridica": "SOCIETATE COMERCIALĂ PE ACŢIUNI",
+          "nrRegCom": "J1993004155124",
+          "cod_CAEN": "6419",
+          "iban": "",
+          "data_inregistrare": "1993-12-24",
+          "statusRO_e_Factura": false
+        },
+        "inregistrare_scop_Tva": {
+          "scpTVA": true,
+          "perioade_TVA": [
+            {
+              "data_inceput_ScpTVA": "1998-12-01",
+              "data_sfarsit_ScpTVA": "",
+              "data_anul_imp_ScpTVA": "",
+              "mesaj_ScpTVA": ""
+            }
+          ]
+        },
+        "inregistrare_RTVAI": {
+          "dataActualizareTvaInc": "",
+          "dataInceputTvaInc": "",
+          "dataSfarsitTvaInc": "",
+          "tipActTvaInc": "",
+          "statusTvaIncasare": false,
+          "dataPublicareTvaInc": ""
+        },
+        "stare_inactiv": {
+          "dataInactivare": "",
+          "dataReactivare": "",
+          "dataPublicare": "",
+          "dataRadiere": "",
+          "statusInactivi": false
+        },
+        "inregistrare_SplitTVA": {
+          "statusSplitTVA": false,
+          "dataInceputSplitTVA": "",
+          "dataAnulareSplitTVA": ""
+        },
+        "adresa_sediu_social": {
+          "stara": "",
+          "sdenumire_Strada": "Cal. Dorobanţilor",
+          "snumar_Strada": "30-36",
+          "scod_Localitate": "103",
+          "sdenumire_Judet": "CLUJ",
+          "scod_Judet": "12",
+          "scod_JudetAuto": "CJ",
+          "sdetalii_Adresa": "",
+          "scod_Postal": "",
+          "sdenumire_Localitate": "Mun. Cluj-Napoca"
+        },
+        "adresa_domiciliu_fiscal": {
+          "dtara": "",
+          "ddenumire_Strada": "Cal. Dorobanţilor",
+          "dnumar_Strada": "30-36",
+          "ddenumire_Localitate": "Mun. Cluj-Napoca",
+          "dcod_Localitate": "103",
+          "ddenumire_Judet": "CLUJ",
+          "dcod_Judet": "12",
+          "dcod_JudetAuto": "CJ",
+          "ddetalii_Adresa": "",
+          "dcod_Postal": ""
+        }
+      }
+    ],
+    "notFound": []
+  }
+}
