@@ -37,6 +37,8 @@ export async function setup(project: TestProject): Promise<void> {
       password: 'pw',
       port,
       persistent: false,
+      // UTF8 explicitly: on Windows initdb defaults to WIN1252, which cannot store Romanian comma-below letters (U+0218-U+021B).
+      initdbFlags: ['--encoding=UTF8', '--locale=C'],
       onLog: () => {},
       onError: () => {},
     });
