@@ -4,7 +4,7 @@ import { seedOwner } from '../src/cli/seed-owner';
 import { FORBIDDEN_AUDIT_KEYS, pickFields, recordAudit } from '../src/platform/audit/record';
 import { createTestDatabase, type TestDatabase } from './helpers/db';
 
-interface AuditRow {
+type AuditRow = {
   company_id: string;
   actor_user_id: string | null;
   action: string;
@@ -12,7 +12,7 @@ interface AuditRow {
   entity_id: string | null;
   request_id: string | null;
   payload: Record<string, unknown>;
-}
+};
 
 describe('audit trail (BASE-04)', () => {
   let database: TestDatabase;

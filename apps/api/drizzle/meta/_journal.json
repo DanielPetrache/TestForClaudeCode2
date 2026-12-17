@@ -8,6 +8,20 @@
       "when": 1797534054666,
       "tag": "0000_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797535162587,
+      "tag": "0001_audit_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797535163396,
+      "tag": "0002_audit_immutable",
+      "breakpoints": true
     }
   ]
 }
