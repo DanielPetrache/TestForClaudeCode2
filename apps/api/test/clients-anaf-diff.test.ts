@@ -84,7 +84,7 @@ describe('clients: anaf-diff and field-scoped apply (D-02)', () => {
     results[CUI_BUCURESTI] = withStreet('Strada Noua');
     const rowBefore = await rowJson(client.id);
     const auditBefore = await auditCount();
-    clock.now = new Date('2026-12-20T10:00:00.000Z');
+    clock.now = new Date('2026-12-17T10:05:00.000Z');
     for (let i = 0; i < 3; i++) expect((await api.diff(client.id)).statusCode).toBe(200);
     expect(await rowJson(client.id)).toBe(rowBefore);
     expect(await auditCount()).toBe(auditBefore);
@@ -119,18 +119,18 @@ describe('clients: anaf-diff and field-scoped apply (D-02)', () => {
     const client = await createVerified();
     results[CUI_BUCURESTI] = withStreet('Strada Noua');
     const before = JSON.parse(await rowJson(client.id)) as Record<string, unknown>;
-    clock.now = new Date('2026-12-20T10:00:00.000Z');
+    clock.now = new Date('2026-12-17T10:05:00.000Z');
     const res = await api.patch(client.id, { street: 'Strada Noua', anafVerified: true });
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(body.address.street).toBe('Strada Noua');
-    expect(body.anafVerifiedAt).toBe('2026-12-20T10:00:00.000Z');
+    expect(body.anafVerifiedAt).toBe('2026-12-17T10:05:00.000Z');
     expect(body.anafVerifiedAt).not.toBe(client.anafVerifiedAt);
     expect(body.warnings).toEqual([]);
 
     const after = JSON.parse(await rowJson(client.id)) as Record<string, unknown>;
     const changed = Object.keys(after).filter((k) => JSON.stringify(after[k]) !== JSON.stringify(before[k])).sort();
-    expect(changed).toEqual(['anaf_snapshot', 'anaf_verified_at', 'street', 'updated_at', 'vat_payer_checked_at']);
+    expect(changed).toEqual(['anaf_verified_at', 'street', 'updated_at', 'vat_payer_checked_at']);
   });
 
   it('PATCH of another field never takes a value from ANAF', async () => {

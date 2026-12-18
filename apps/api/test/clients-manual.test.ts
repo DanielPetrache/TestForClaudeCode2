@@ -148,17 +148,18 @@ describe('clients: ANAF-verified save and manual fallback (D-01, D-03)', () => {
 
   it('never calls ANAF while a database transaction is open (no I/O inside a transaction)', async () => {
     const idle: number[] = [];
-    let probeCtx: TestApp | undefined;
+    const holder: { app?: TestApp } = {};
     const probe: AnafLookupPort = {
       async lookup() {
-        const r = await probeCtx?.pool.query<{ n: number }>(
+        const r = await holder.app?.pool.query<{ n: number }>(
           `select count(*)::int as n from pg_stat_activity where datname = current_database() and state like 'idle in transaction%'`,
         );
         idle.push(r?.rows[0]?.n ?? -1);
         return FOUND_BUCURESTI;
       },
     };
-    probeCtx = await buildTestApp({ anafLookup: probe });
+    const probeCtx = await buildTestApp({ anafLookup: probe });
+    holder.app = probeCtx;
     try {
       const probeOwner = await seedAndLogin(probeCtx.app, probeCtx.db);
       const probeApi = clientsApi(probeCtx.app, probeOwner.accessToken);

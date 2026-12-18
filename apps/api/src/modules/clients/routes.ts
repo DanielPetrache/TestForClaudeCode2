@@ -1,5 +1,6 @@
 import { uuidParam } from '@bh/contracts/common';
 import {
+  AnafDiffResponse,
   Client,
   ClientConflictResponse,
   ClientListQuery,
@@ -11,7 +12,7 @@ import { ErrorResponse } from '@bh/contracts/errors';
 import type { FastifyPluginAsync } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { requireCtx } from '../../platform/auth/context';
-import { archiveClient, createClient, getClient, listClients, patchClient, restoreClient } from './service';
+import { anafDiff, archiveClient, createClient, getClient, listClients, patchClient, restoreClient } from './service';
 
 /** Clients module routes (BASE-03), registered inside the protected /v1 scope. There is no DELETE: clients are archived. */
 const routes: FastifyPluginAsync = async (app) => {
@@ -32,7 +33,7 @@ const routes: FastifyPluginAsync = async (app) => {
       },
     },
     async (req, reply) => {
-      const created = await createClient(app.deps, requireCtx(req), req.body, req.id);
+      const created = await createClient(app.deps, requireCtx(req), req.body, req.id, app.log);
       return reply.code(201).send(created);
     },
   );
@@ -52,7 +53,7 @@ const routes: FastifyPluginAsync = async (app) => {
         response: { 200: Client, 400: ErrorResponse, 404: ErrorResponse, 409: ClientConflictResponse },
       },
     },
-    async (req) => patchClient(app.deps, requireCtx(req), req.params.id, req.body, req.id),
+    async (req) => patchClient(app.deps, requireCtx(req), req.params.id, req.body, req.id, app.log),
   );
 
   typed.post(
@@ -65,6 +66,13 @@ const routes: FastifyPluginAsync = async (app) => {
     '/clients/:id/restore',
     { schema: { params: uuidParam, response: { 200: Client, 400: ErrorResponse, 404: ErrorResponse } } },
     async (req) => restoreClient(app.deps, requireCtx(req), req.params.id, req.id),
+  );
+
+  // Read-only: it writes nothing. The owner applies chosen fields through PATCH (D-02).
+  typed.post(
+    '/clients/:id/anaf-diff',
+    { schema: { params: uuidParam, response: { 200: AnafDiffResponse, 400: ErrorResponse, 404: ErrorResponse } } },
+    async (req) => anafDiff(app.deps, requireCtx(req), req.params.id, app.log),
   );
 };
 

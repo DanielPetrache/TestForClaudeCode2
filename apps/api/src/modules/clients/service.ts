@@ -1,13 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import {
   ForeignAddress,
+  type AnafDiffResponse,
   type Client,
+  type ClientWarning,
   type ClientListQuery,
   type CreateClientRequest,
   type PatchClientRequest,
 } from '@bh/contracts/clients';
 import { CompanyAddress } from '@bh/contracts/company';
 import { isValidCnpFormat } from '@bh/fiscal/cnp';
+import { diffClient } from '@bh/fiscal/client-diff';
 import { isValidCui, normalizeCui } from '@bh/fiscal/cui';
 import { normalizeRoText } from '@bh/fiscal/ro-text';
 import { and, eq } from 'drizzle-orm';
@@ -18,7 +21,15 @@ import type { CompanyContext } from '../../platform/auth/context';
 import { encryptField } from '../../platform/crypto/field-encryption';
 import type { AppDeps } from '../../platform/deps';
 import { badRequest, conflict, notFound } from '../../platform/http/errors';
+import type { getAnafLookup } from '../anaf';
 import { isUniqueViolation } from '../company/vat-periods-service';
+import {
+  lookupAnaf,
+  proposalComparable,
+  rowComparable,
+  verifyAgainstAnaf,
+  type AnafFound,
+} from './anaf-verify';
 import { findClient, findClientByCui, searchClients, type ClientInsert, type ClientRow } from './repo';
 import { cnpAad, toClientView } from './view';
 
@@ -27,6 +38,25 @@ import { cnpAad, toClientView } from './view';
 // ---------------------------------------------------------------------------------------------
 
 type ClientType = 'ro_company' | 'individual' | 'foreign';
+type AnafLogger = Parameters<typeof getAnafLookup>[1];
+
+/** Verification columns set from a found ANAF result the server obtained itself (D-02, D-03). */
+function verificationColumns(found: AnafFound, now: Date) {
+  return {
+    anafVerifiedAt: now,
+    vatPayerCheckedAt: now,
+    anafSnapshot: found.raw,
+    anafInactive: found.company.inactive,
+  };
+}
+
+const NO_VERIFICATION = { anafVerifiedAt: null, vatPayerCheckedAt: null, anafSnapshot: null, anafInactive: null } as const;
+
+/** differs_from_anaf: the saved values differ from the proposal in at least one compared field. */
+function differsFromAnaf(row: ClientRow, found: AnafFound | null): ClientWarning[] {
+  if (found === null) return [];
+  return diffClient(rowComparable(row), proposalComparable(found.company)).length > 0 ? ['differs_from_anaf'] : [];
+}
 
 /** The editable, non-secret columns of a client, in their stored (normalised) form. */
 interface Fields {
@@ -52,7 +82,7 @@ const ADDRESS_KEYS = ['country', 'countyCode', 'sector', 'city', 'street', 'stre
 /** Which patch fields fit which client type (everything else is a 400). */
 const COMMON_PATCH_KEYS = ['name', ...ADDRESS_KEYS, 'email', 'phone'] as const;
 const PATCH_KEYS: Record<ClientType, readonly string[]> = {
-  ro_company: [...COMMON_PATCH_KEYS, 'cui', 'registrationNumber', 'vatPayer'],
+  ro_company: [...COMMON_PATCH_KEYS, 'cui', 'registrationNumber', 'vatPayer', 'anafVerified'],
   individual: [...COMMON_PATCH_KEYS, 'cnp'],
   foreign: [...COMMON_PATCH_KEYS, 'foreignTaxId'],
 };
@@ -246,8 +276,14 @@ export async function createClient(
   ctx: CompanyContext,
   input: CreateClientRequest,
   requestId?: string,
+  log?: AnafLogger,
 ): Promise<Client> {
   const { fields, cnp } = createFields(input);
+  // ANAF is asked before any transaction opens, and only for a Romanian company that asked for it.
+  const found =
+    input.clientType === 'ro_company' && input.anafVerified === true
+      ? await verifyAgainstAnaf(deps, { clientType: 'ro_company', cui: fields.cui }, log)
+      : null;
   const now = deps.now();
   const id = randomUUID();
   const values: ClientInsert = {
@@ -256,6 +292,7 @@ export async function createClient(
     clientType: input.clientType,
     ...fields,
     cnpEncrypted: cnp === null ? null : encryptField(deps.config.dataEncryptionKey, cnp, cnpAad(id)),
+    ...(found === null ? {} : verificationColumns(found, now)),
     createdAt: now,
     updatedAt: now,
   };
@@ -278,7 +315,7 @@ export async function createClient(
       );
       return inserted;
     });
-    return toClientView(row, deps.config.dataEncryptionKey);
+    return toClientView(row, deps.config.dataEncryptionKey, differsFromAnaf(row, found));
   } catch (err) {
     if (err instanceof DuplicateCui) throw await duplicateConflict(deps.db, ctx, err.cui);
     throw err;
@@ -296,6 +333,9 @@ function patchChanges(type: ClientType, input: PatchClientRequest): { changes: P
   const allowed = PATCH_KEYS[type];
   for (const key of Object.keys(input)) {
     if (!allowed.includes(key)) fieldError(key, `Not allowed for a client of type ${type}`);
+  }
+  if (input.anafVerified === true && type !== 'ro_company') {
+    fieldError('anafVerified', 'ANAF verification applies to Romanian companies only');
   }
   const changes: PatchChanges = {};
   if (input.name !== undefined) changes.name = text(input.name) ?? '';
@@ -323,10 +363,17 @@ export async function patchClient(
   id: string,
   input: PatchClientRequest,
   requestId?: string,
+  log?: AnafLogger,
 ): Promise<Client> {
   const known = await findClient(deps.db, ctx, id);
   if (!known) throw notFound('client');
   const { changes, cnp } = patchChanges(known.clientType, input);
+  // The CUI to verify is the one the client will have after this PATCH. ANAF is asked before the
+  // transaction opens; the type was checked in patchChanges, so only a Romanian company gets here.
+  const found =
+    input.anafVerified === true
+      ? await verifyAgainstAnaf(deps, { clientType: known.clientType, cui: changes.cui ?? known.cui }, log)
+      : null;
   const now = deps.now();
 
   try {
@@ -341,6 +388,11 @@ export async function patchClient(
       if (cnp !== undefined) {
         set.cnpEncrypted = cnp === null ? null : encryptField(deps.config.dataEncryptionKey, cnp, cnpAad(id));
       }
+      // Verification is attested only by a found result for the CUI the client ends up with; a CUI
+      // change that is not verified clears the old verification (it belonged to another company).
+      const verified = found !== null && found.company.cui === merged.cui;
+      if (verified) Object.assign(set, verificationColumns(found, now));
+      else if (merged.cui !== before.cui) Object.assign(set, NO_VERIFICATION);
       set.updatedAt = now;
 
       let after: ClientRow | undefined;
@@ -368,11 +420,40 @@ export async function patchClient(
       );
       return after;
     });
-    return toClientView(row, deps.config.dataEncryptionKey);
+    return toClientView(row, deps.config.dataEncryptionKey, differsFromAnaf(row, found));
   } catch (err) {
     if (err instanceof DuplicateCui) throw await duplicateConflict(deps.db, ctx, err.cui);
     throw err;
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// ANAF diff (read-only)
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Compares the stored client with what ANAF says now. There is no write path here at all: no
+ * transaction, no audit row, no UPDATE. The owner applies chosen fields through PATCH (D-02).
+ */
+export async function anafDiff(deps: AppDeps, ctx: CompanyContext, id: string, log?: AnafLogger): Promise<AnafDiffResponse> {
+  const client = await findClient(deps.db, ctx, id);
+  if (!client) throw notFound('client');
+  if (client.clientType !== 'ro_company') {
+    throw badRequest('ANAF checks apply to Romanian companies only', [
+      { path: ['clientType'], message: 'ANAF checks apply to Romanian companies only', reason: 'anaf_not_applicable' },
+    ]);
+  }
+  const result = await lookupAnaf(deps, client, log);
+  if (result.status !== 'found') return { status: result.status, changes: [], warnings: [] };
+  const current = rowComparable(client);
+  const proposed = proposalComparable(result.company);
+  return {
+    status: 'found',
+    current,
+    proposed,
+    changes: diffClient(current, proposed) as AnafDiffResponse['changes'],
+    warnings: result.warnings,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------

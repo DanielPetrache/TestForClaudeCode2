@@ -41,6 +41,8 @@ export const CreateClientRequest = z.discriminatedUnion('clientType', [
     address: CompanyAddress,
     email: emailInput.optional(),
     phone: phoneInput.optional(),
+    /** Ask the server to verify the CUI at ANAF; only the server's own found result marks the client verified (D-03). */
+    anafVerified: z.boolean().optional(),
   }),
   z.strictObject({
     clientType: z.literal('individual'),
@@ -84,6 +86,8 @@ export const PatchClientRequest = z
     postalCode: postalCodeAny.nullable().optional(),
     email: emailInput.nullable().optional(),
     phone: phoneInput.nullable().optional(),
+    /** true asks the server to (re)verify the stored or new CUI at ANAF; Romanian companies only. */
+    anafVerified: z.boolean().optional(),
   })
   .refine((value) => Object.keys(value).length > 0, { message: 'At least one field is required' });
 export type PatchClientRequest = z.infer<typeof PatchClientRequest>;
@@ -145,3 +149,54 @@ export const ClientConflictResponse = ErrorResponse.extend({
   details: z.object({ existingClientId: z.uuid(), existingArchived: z.boolean() }),
 });
 export type ClientConflictResponse = z.infer<typeof ClientConflictResponse>;
+
+// ---------------------------------------------------------------------------------------------
+// ANAF diff-and-confirm (D-02): the diff reads, the owner applies chosen fields through PATCH
+// ---------------------------------------------------------------------------------------------
+
+/** The client fields that are compared with an ANAF proposal (CLIENT_DIFF_FIELDS in @bh/fiscal). */
+export const AnafDiffFields = z.object({
+  name: z.string().nullable(),
+  registrationNumber: z.string().nullable(),
+  vatPayer: z.boolean().nullable(),
+  countyCode: z.string().nullable(),
+  sector: z.number().int().nullable(),
+  city: z.string().nullable(),
+  street: z.string().nullable(),
+  streetNumber: z.string().nullable(),
+  addressDetails: z.string().nullable(),
+  postalCode: z.string().nullable(),
+});
+export type AnafDiffFields = z.infer<typeof AnafDiffFields>;
+
+const diffValue = z.union([z.string(), z.number(), z.boolean()]).nullable();
+
+export const AnafDiffChange = z.object({
+  field: z.enum([
+    'name',
+    'registrationNumber',
+    'vatPayer',
+    'countyCode',
+    'sector',
+    'city',
+    'street',
+    'streetNumber',
+    'addressDetails',
+    'postalCode',
+  ]),
+  from: diffValue,
+  to: diffValue,
+});
+
+/**
+ * Result of POST /v1/clients/:id/anaf-diff. Only `found` carries current and proposed; every other
+ * status means ANAF could not confirm (the owner keeps the stored values). Nothing is written.
+ */
+export const AnafDiffResponse = z.object({
+  status: z.enum(['found', 'not_found', 'invalid_input', 'unavailable']),
+  current: AnafDiffFields.optional(),
+  proposed: AnafDiffFields.optional(),
+  changes: z.array(AnafDiffChange),
+  warnings: z.array(z.string()),
+});
+export type AnafDiffResponse = z.infer<typeof AnafDiffResponse>;
