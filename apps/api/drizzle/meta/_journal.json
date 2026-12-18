@@ -57,6 +57,20 @@
       "when": 1797536951108,
       "tag": "0007_clients",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797594167182,
+      "tag": "0008_services",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797594331040,
+      "tag": "0009_numbering_series",
+      "breakpoints": true
     }
   ]
 }

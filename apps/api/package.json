@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
+    "db:migrate-live": "tsx scripts/migrate-live.ts",
     "smoke": "tsx src/cli/smoke.ts",
     "seed:owner": "tsx src/cli/seed-owner.ts"
   },
