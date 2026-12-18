@@ -31,7 +31,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. User can create and edit clients with a structured address (county, and sector for Bucharest), and entering a CUI autofills the client's details from the public ANAF API
   3. User can create and manage a services catalog where each service has a name, price and VAT rate
   4. User can configure numbering series and seed the counter from SmartBill's last issued number, so the next issued invoice continues the existing sequence
-**Plans:** 8/10 plans executed
+**Plans:** 9/10 plans executed
 
 Plans:
 **Wave 1**
@@ -55,7 +55,7 @@ Plans:
 - [x] 01-08-PLAN.md — Clients: three types, structured address, encrypted CNP, ANAF verify and diff-and-confirm (wave 6)
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 01-09-PLAN.md — Services catalog, numbering series seeded from SmartBill, allocateNumber, [BLOCKING] live schema apply (wave 7)
+- [x] 01-09-PLAN.md — Services catalog, numbering series seeded from SmartBill, allocateNumber, [BLOCKING] live schema apply (wave 7)
 
 **Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 01-10-PLAN.md — Docker Compose deploy skeleton, gpg-encrypted backup (key kept outside the backup destination) and decrypting tested restore (wave 8, Docker checkpoint)
@@ -118,7 +118,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Master Data | 8/10 | In Progress | - |
+| 1. Foundation & Master Data | 9/10 | In Progress | - |
 | 2. Invoice Engine & Fiscal PDF | 0/TBD | Not started | - |
 | 3. Mobile App | 0/TBD | Not started | - |
 | 4. e-Factura Outbound | 0/TBD | Not started | - |
