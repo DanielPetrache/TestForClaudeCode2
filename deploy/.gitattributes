@@ -1,0 +1,8 @@
+# Shell scripts and container files must keep LF line endings even when checked out on Windows
+# with core.autocrlf=true; a CRLF in a script breaks it on the Linux VPS and inside the image build.
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+Caddyfile text eol=lf
+*.yml text eol=lf
+.env.example text eol=lf

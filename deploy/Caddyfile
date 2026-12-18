@@ -1,0 +1,10 @@
+# TLS termination and reverse proxy for the API (plan 01-10, D-11).
+# SITE_ADDRESS is "localhost" locally (Caddy issues a certificate from its own local CA) and the
+# public API host name on the VPS (Caddy obtains and renews a Let's Encrypt certificate).
+#
+# No trusted_proxies are configured on purpose: Caddy therefore discards any client-supplied
+# X-Forwarded-For and sets its own, which is what makes TRUST_PROXY=true safe in the API (T-1-45).
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+	reverse_proxy api:3000
+}

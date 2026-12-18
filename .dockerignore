@@ -1,0 +1,18 @@
+# Keep secrets, planning files and local data out of the image build context (T-1-42).
+**/node_modules
+.git
+.planning
+.claude
+apps/api/.data
+deploy/.env
+deploy/.env.*
+!deploy/.env.example
+deploy/backups
+deploy/smoke-result.log
+.env
+.env.*
+!.env.example
+coverage
+**/coverage
+*.log
+**/*.log
