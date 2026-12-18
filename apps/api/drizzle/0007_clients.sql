@@ -1,0 +1,43 @@
+CREATE TABLE "clients" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"company_id" uuid NOT NULL,
+	"client_type" text NOT NULL,
+	"name" text NOT NULL,
+	"cui" text,
+	"cnp_encrypted" text,
+	"vat_payer" boolean,
+	"vat_payer_checked_at" timestamp with time zone,
+	"registration_number" text,
+	"country" char(2) DEFAULT 'RO' NOT NULL,
+	"county_code" text,
+	"sector" smallint,
+	"city" text NOT NULL,
+	"street" text,
+	"street_number" text,
+	"address_details" text,
+	"postal_code" text,
+	"foreign_tax_id" text,
+	"email" text,
+	"phone" text,
+	"anaf_verified_at" timestamp with time zone,
+	"anaf_snapshot" jsonb,
+	"anaf_inactive" boolean,
+	"archived_at" timestamp with time zone,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "clients_client_type_check" CHECK ("clients"."client_type" in ('ro_company', 'individual', 'foreign')),
+	CONSTRAINT "clients_ro_company_cui_check" CHECK ("clients"."client_type" <> 'ro_company' or ("clients"."cui" is not null and "clients"."cui" ~ '^[0-9]{2,10}$')),
+	CONSTRAINT "clients_cui_type_check" CHECK ("clients"."cui" is null or "clients"."client_type" = 'ro_company'),
+	CONSTRAINT "clients_cnp_type_check" CHECK ("clients"."cnp_encrypted" is null or "clients"."client_type" = 'individual'),
+	CONSTRAINT "clients_foreign_country_check" CHECK ("clients"."client_type" <> 'foreign' or "clients"."country" <> 'RO'),
+	CONSTRAINT "clients_ro_company_country_check" CHECK ("clients"."client_type" <> 'ro_company' or "clients"."country" = 'RO'),
+	CONSTRAINT "clients_county_country_check" CHECK ("clients"."county_code" is null or "clients"."country" = 'RO'),
+	CONSTRAINT "clients_ro_county_required_check" CHECK ("clients"."country" <> 'RO' or "clients"."county_code" is not null),
+	CONSTRAINT "clients_sector_check" CHECK ("clients"."sector" is null or ("clients"."county_code" is not null and "clients"."county_code" = 'B' and "clients"."sector" between 1 and 6)),
+	CONSTRAINT "clients_bucharest_sector_check" CHECK ("clients"."county_code" is distinct from 'B' or "clients"."sector" is not null),
+	CONSTRAINT "clients_foreign_tax_id_type_check" CHECK ("clients"."foreign_tax_id" is null or "clients"."client_type" = 'foreign')
+);
+--> statement-breakpoint
+ALTER TABLE "clients" ADD CONSTRAINT "clients_company_id_companies_id_fk" FOREIGN KEY ("company_id") REFERENCES "public"."companies"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "clients_company_cui_unique_idx" ON "clients" USING btree ("company_id","cui") WHERE "clients"."cui" is not null;--> statement-breakpoint
+CREATE INDEX "clients_company_archived_idx" ON "clients" USING btree ("company_id","archived_at");
