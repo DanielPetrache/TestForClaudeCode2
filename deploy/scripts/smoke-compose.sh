@@ -163,10 +163,10 @@ tamper_rc=$?
 wrong_out=$(BACKUP_KEY_FILE="$WRONG_KEY_FILE" bash "$SCRIPT_DIR/restore-test.sh" "$enc_file" 2>&1)
 wrong_rc=$?
 set -e
-if [ "$tamper_rc" -eq 0 ] || grep -q 'RESTORE OK' <<<"$tamper_out"; then
+if [ "$tamper_rc" -eq 0 ] || grep -q 'RESTORE OK' <<<"$tamper_out" || ! grep -q 'DECRYPT FAILED' <<<"$tamper_out"; then
   echo "tampered backup was NOT rejected" >&2; exit 1
 fi
-if [ "$wrong_rc" -eq 0 ] || grep -q 'RESTORE OK' <<<"$wrong_out"; then
+if [ "$wrong_rc" -eq 0 ] || grep -q 'RESTORE OK' <<<"$wrong_out" || ! grep -q 'DECRYPT FAILED' <<<"$wrong_out"; then
   echo "backup with the wrong key was NOT rejected" >&2; exit 1
 fi
 echo "TAMPER REJECTED"
